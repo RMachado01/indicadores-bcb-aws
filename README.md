@@ -5,15 +5,15 @@
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
 ![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31?logo=amazons3&logoColor=white)
 
-Pipeline de dados que baixa **Selic, inflação (IPCA) e dólar** da API pública
-do Banco Central, organiza em camadas num **data lake no Amazon S3** (bruto e
+Pipeline de dados que baixa Selic, inflação (IPCA) e dólar da API pública
+do Banco Central, organiza em camadas num data lake no Amazon S3 (bruto e
 tratado, em Parquet) e gera um relatório com gráfico e números calculados
 automaticamente.
 
-A pergunta que o relatório responde: **quanto os juros rendem acima da
-inflação (juro real) e como isso mudou ao longo dos anos?**
+O relatório mostra quanto os juros rendem acima da inflação (o juro real) e
+como isso mudou ao longo dos anos.
 
-➡️ **[Ver o relatório mais recente](relatorio/)** (atualizado todo mês pelo GitHub Actions)
+O relatório mais recente está em [relatorio/](relatorio/). O GitHub Actions roda o pipeline e atualiza essa pasta todo mês.
 
 ## Como funciona
 
@@ -32,8 +32,8 @@ relatorio/  grafico.png e relatorio.md
 
 As três camadas ficam no mesmo "bucket". Esse bucket pode ser:
 
-- **uma pasta local** (`dados/`): pra rodar e testar sem conta na AWS;
-- **um bucket do Amazon S3**: o mesmo código, trocando só um parâmetro.
+- uma pasta local (`dados/`): pra rodar e testar sem conta na AWS;
+- um bucket do Amazon S3: o mesmo código, trocando só um parâmetro.
 
 Quem decide é `src/storage.py`, que tem duas classes com os mesmos métodos
 (`salvar` e `ler`). O resto do pipeline não sabe onde está gravando.
@@ -72,19 +72,19 @@ pipeline inteiro de ponta a ponta sem conta AWS e sem custo. Eles cobrem:
 
 ## Decisões de projeto
 
-- **Camada bruta guardada sem mexer:** se a limpeza tiver um erro, dá pra
+- Camada bruta guardada sem mexer: se a limpeza tiver um erro, dá pra
   corrigir e reprocessar sem baixar tudo de novo, e fica o histórico do que a
   API devolveu em cada dia.
-- **Parquet na camada tratada:** formato colunar, menor que CSV e lido direto
+- Parquet na camada tratada: formato colunar, menor que CSV e lido direto
   por pandas, Amazon Athena e Power BI.
-- **Juro real pela fórmula de Fisher** (`(1 + Selic) / (1 + IPCA 12m) - 1`)
+- Juro real pela fórmula de Fisher (`(1 + Selic) / (1 + IPCA 12m) - 1`)
   em vez de só subtrair, que é a conta usada no mercado.
-- **Selic do fim do mês e dólar médio do mês:** a Selic é uma meta que muda
+- Selic do fim do mês e dólar médio do mês: a Selic é uma meta que muda
   em datas do Copom, então vale a que estava em vigor no fim do mês; o dólar
   oscila todo dia, então a média representa melhor o mês.
-- **Credenciais fora do código:** o `boto3` pega do `aws configure` ou da
+- Credenciais fora do código: o `boto3` pega do `aws configure` ou da
   role da AWS. Nenhuma chave fica no repositório.
-- **Pedidos de até 5 anos à API:** o Banco Central limita o período por
+- Pedidos de até 5 anos à API: o Banco Central limita o período por
   consulta nas séries diárias.
 
 ## Conceitos de AWS usados
