@@ -1,0 +1,35 @@
+# Roda o pipeline de verdade todo dia 15 (depois que o IBGE divulga o IPCA
+# do mês anterior) e salva o relatório novo na pasta relatorio/ do repositório.
+# Também dá pra rodar na mão: aba Actions > "Atualizar relatório" > Run workflow.
+name: Atualizar relatório
+
+on:
+  schedule:
+    - cron: "0 12 15 * *"   # dia 15 de cada mês, 12:00 UTC (9h em Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: write   # precisa pra fazer o commit do relatório
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      # Modo local: a pasta dados/ faz o papel do bucket aqui no runner
+      - run: python run_pipeline.py --destino local
+
+      - name: Commit do relatório (só se mudou)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add relatorio/
+          git diff --cached --quiet || git commit -m "chore: atualiza relatório de indicadores"
+          git push

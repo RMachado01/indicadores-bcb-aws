@@ -1,0 +1,4 @@
+# Tudo do projeto + o que só os testes precisam
+-r requirements.txt
+pytest>=8
+moto[s3]>=5        # simula o S3 em memória: os testes não precisam de conta AWS

@@ -1,0 +1,6 @@
+# Bibliotecas que o pipeline usa pra rodar
+pandas>=2.2
+pyarrow>=16        # pro pandas conseguir gravar/ler Parquet
+requests>=2.31     # chamadas HTTP pra API do Banco Central
+boto3>=1.34        # SDK oficial da AWS pra Python (usado pra falar com o S3)
+matplotlib>=3.8    # gráfico do relatório
